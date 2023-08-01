@@ -5,6 +5,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import lombok.*;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 @Getter
@@ -20,8 +21,9 @@ public class Event {
     private String name;
     private int price;
     private int size;
-    private Date date;
+    private LocalDate date;
 
     @ManyToOne
     private Venue venue;
+
 }
