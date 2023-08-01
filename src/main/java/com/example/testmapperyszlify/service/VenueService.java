@@ -1,10 +1,24 @@
 package com.example.testmapperyszlify.service;
 
+import com.example.testmapperyszlify.mapper.VenueMapper;
+import com.example.testmapperyszlify.model.CreateVenueCommand;
+import com.example.testmapperyszlify.model.Venue;
+import com.example.testmapperyszlify.model.VenueDto;
+import com.example.testmapperyszlify.repository.VenueRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @Service
 @RequiredArgsConstructor
 public class VenueService {
 
+    private final VenueRepository venueRepository;
+
+    public VenueDto save(CreateVenueCommand command) {
+
+        Venue venue = VenueMapper.fromDto(command);
+        Venue saved = venueRepository.save(venue);
+        return VenueMapper.toDto(saved);
+    }
 }
