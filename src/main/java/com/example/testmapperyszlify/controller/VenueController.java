@@ -1,15 +1,14 @@
 package com.example.testmapperyszlify.controller;
 
-import com.example.testmapperyszlify.model.CreateEventCommand;
-import com.example.testmapperyszlify.model.CreateVenueCommand;
-import com.example.testmapperyszlify.model.EventDto;
-import com.example.testmapperyszlify.model.VenueDto;
+import com.example.testmapperyszlify.model.*;
 import com.example.testmapperyszlify.service.EventService;
 import com.example.testmapperyszlify.service.VenueService;
+import jakarta.persistence.Table;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,8 +21,9 @@ public class VenueController {
     private final VenueService venueService;
 
     @PostMapping
-    public VenueDto createVenue(@RequestBody @Valid CreateVenueCommand command){
-        return venueService.save(command);
+    public ResponseEntity<Venue> createVenue(@RequestBody VenueDto command){
+        Venue venue = venueService.save(command);
+        return ResponseEntity.status(HttpStatus.CREATED).body(venue);
     }
 
     @GetMapping
