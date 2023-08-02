@@ -18,12 +18,14 @@ public class VenueService {
     private final VenueRepository venueRepository;
     private final VenueMapper venueMapper;
 
-    public VenueDto save(CreateVenueCommand command) {
+    public Venue save(VenueDto command) {
 
-        Venue venue = VenueMapper.fromDto(command);
-        Venue saved = venueRepository.save(venue);
+        Venue venue = new Venue();
+        venue.setName(command.getName());
+        venue.setCode(command.getCode());
+        venue.setAvailableSeats(command.getAvailableSeats());
 
-        return VenueMapper.toDto(saved);
+        return venueRepository.save(venue);
     }
 
     public Page<VenueDto> getAllVenues(Pageable pageable) {
