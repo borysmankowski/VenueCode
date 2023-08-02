@@ -1,9 +1,50 @@
 package com.example.testmapperyszlify.service;
 
+import com.example.testmapperyszlify.mapper.EventMapper;
+import com.example.testmapperyszlify.model.CreateEventCommand;
+import com.example.testmapperyszlify.model.Event;
+import com.example.testmapperyszlify.model.EventDto;
+import com.example.testmapperyszlify.model.Venue;
+import com.example.testmapperyszlify.repository.EventRepository;
+import com.example.testmapperyszlify.repository.VenueRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.sql.Date;
+import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
 public class EventService {
+
+    private final EventRepository eventRepository;
+
+    private final VenueRepository venueRepository;
+
+
+    public EventDto saveEvent(int venueCode, CreateEventCommand command) {
+
+        Venue venue = venueRepository.findVenueByCode(venueCode)
+                .orElseThrow(() -> new EntityNotFoundException("There is no such Venue with id: " + venueCode));
+
+        if (command.getDate().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Event date cannot be in the past.");
+        }
+
+        if (command.getPrice() < 0) {
+            throw new IllegalArgumentException("Event price cannot be negative.");
+        }
+
+        if (command.getSize() > venue.getAvailableSeats()) {
+            throw new IllegalArgumentException("Event size cannot exceed available seats in the venue.");
+        }
+
+        Event toSave = EventMapper.fromDto(command);
+        toSave.setVenue(venue);
+
+        Event saved = eventRepository.save(toSave);
+
+        return EventMapper.toDto(saved);
+    }
 }

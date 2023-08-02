@@ -6,6 +6,8 @@ import com.example.testmapperyszlify.model.Venue;
 import com.example.testmapperyszlify.model.VenueDto;
 import com.example.testmapperyszlify.repository.VenueRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PostMapping;
 
@@ -14,11 +16,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class VenueService {
 
     private final VenueRepository venueRepository;
+    private final VenueMapper venueMapper;
 
     public VenueDto save(CreateVenueCommand command) {
 
         Venue venue = VenueMapper.fromDto(command);
         Venue saved = venueRepository.save(venue);
+
         return VenueMapper.toDto(saved);
+    }
+
+    public Page<VenueDto> getAllVenues(Pageable pageable) {
+        Page<Venue> venuePage = venueRepository.findAll(pageable);
+        return venuePage.map(VenueMapper::toDto);
     }
 }
