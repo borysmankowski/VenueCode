@@ -32,9 +32,15 @@ public class VenueController {
         return ResponseEntity.ok(venueDtoPage);
     }
 
-    @PostMapping("/{id}/events")
+    @PostMapping("/{venueId}/events")
     public EventDto createEvent (@PathVariable int venueId, @RequestBody CreateEventCommand command) {
         return eventService.saveEvent(venueId,command);
+    }
+
+    @GetMapping("/events")
+    public ResponseEntity<Page<EventDto>> getAllEvents (Pageable pageable){
+        Page<EventDto> eventDtoPage = eventService.getAllEvents(pageable);
+        return ResponseEntity.ok(eventDtoPage);
     }
 
 }

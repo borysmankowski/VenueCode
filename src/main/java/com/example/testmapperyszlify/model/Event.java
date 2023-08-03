@@ -2,6 +2,7 @@ package com.example.testmapperyszlify.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 import java.util.Date;
@@ -20,6 +21,8 @@ public class Event {
     private String name;
     private int price;
     private int size;
+
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate date;
 
     @ManyToOne

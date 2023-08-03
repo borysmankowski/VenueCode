@@ -9,6 +9,8 @@ import com.example.testmapperyszlify.repository.EventRepository;
 import com.example.testmapperyszlify.repository.VenueRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
@@ -22,11 +24,14 @@ public class EventService {
 
     private final VenueRepository venueRepository;
 
+    private final EventMapper eventMapper;
 
-    public EventDto saveEvent(int venueCode, CreateEventCommand command) {
 
-        Venue venue = venueRepository.findVenueByCode(venueCode)
-                .orElseThrow(() -> new EntityNotFoundException("There is no such Venue with id: " + venueCode));
+
+    public EventDto saveEvent(int venueId, CreateEventCommand command) {
+
+        Venue venue = venueRepository.findById(venueId)
+                .orElseThrow(() -> new EntityNotFoundException("There is no such Venue with id: " + venueId));
 
         if (command.getDate().isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("Event date cannot be in the past.");
@@ -46,5 +51,10 @@ public class EventService {
         Event saved = eventRepository.save(toSave);
 
         return EventMapper.toDto(saved);
+    }
+
+    public Page<EventDto> getAllEvents(Pageable pageable) {
+        Page<Event> eventPage = eventRepository.findAll(pageable);
+        return eventPage.map(EventMapper::toDto);
     }
 }

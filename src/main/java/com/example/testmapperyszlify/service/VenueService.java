@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class VenueService {
 
     private final VenueRepository venueRepository;
+
     private final VenueMapper venueMapper;
 
     public Venue save(VenueDto command) {
