@@ -14,6 +14,7 @@ public class EventMapper {
                 .name(command.getName())
                 .price(command.getPrice())
                 .size(command.getSize())
+                .date(command.getDate())
                 .build();
     }
 
@@ -22,6 +23,8 @@ public class EventMapper {
                 .id(event.getId())
                 .name(event.getName())
                 .price(event.getPrice())
+                .size(event.getSize())
+                .date(event.getDate())
                 .build();
     }
 }

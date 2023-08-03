@@ -2,6 +2,7 @@ package com.example.testmapperyszlify.model;
 
 import lombok.*;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 @Getter
@@ -12,6 +13,6 @@ public class EventDto {
     private String name;
     private int price;
     private int size;
-    private Date date;
+    private LocalDate date;
 
 }
