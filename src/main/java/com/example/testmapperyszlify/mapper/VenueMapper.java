@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class VenueMapper {
 
-    public static VenueDto toDto(Venue venue){
+    public VenueDto toDto(Venue venue){
 
         return VenueDto.builder()
                 .id(venue.getId())
@@ -17,12 +17,19 @@ public class VenueMapper {
                 .availableSeats(venue.getAvailableSeats())
                 .build();
     }
-    public static Venue fromDto(CreateVenueCommand command) {
+    public Venue fromDto(CreateVenueCommand command) {
 
         return Venue.builder()
                 .name(command.getName())
                 .code(command.getCode())
                 .availableSeats(command.getAvailableSeats())
                 .build();
+    }
+
+    public VenueDto toDtoWithEventCount(Venue venue){
+        VenueDto toReturnDto = toDto(venue);
+        toReturnDto.setNumberOfEvents(venue.getListOfEvents().size());
+
+        return toReturnDto;
     }
 }

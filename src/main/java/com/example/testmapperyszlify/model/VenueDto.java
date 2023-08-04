@@ -14,4 +14,5 @@ public class VenueDto {
     private String name;
     private int code;
     private int availableSeats;
+    private int numberOfEvents;
 }

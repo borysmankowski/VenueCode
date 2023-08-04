@@ -21,9 +21,9 @@ public class VenueController {
     private final VenueService venueService;
 
     @PostMapping
-    public ResponseEntity<Venue> createVenue(@RequestBody VenueDto command){
-        Venue venue = venueService.save(command);
-        return ResponseEntity.status(HttpStatus.CREATED).body(venue);
+    public ResponseEntity<VenueDto> createVenue(@RequestBody @Valid CreateVenueCommand command){
+        VenueDto createdVenue = venueService.save(command);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdVenue);
     }
 
     @GetMapping
@@ -32,9 +32,9 @@ public class VenueController {
         return ResponseEntity.ok(venueDtoPage);
     }
 
-    @PostMapping("/{venueId}/events")
-    public EventDto createEvent (@PathVariable int venueId, @RequestBody CreateEventCommand command) {
-        return eventService.saveEvent(venueId,command);
+    @PostMapping("/{venueCode}/events")
+    public EventDto createEvent (@PathVariable int venueCode, @RequestBody @Valid CreateEventCommand command) {
+        return eventService.saveEvent(venueCode,command);
     }
 
     @GetMapping("/events")

@@ -19,18 +19,18 @@ public class VenueService {
 
     private final VenueMapper venueMapper;
 
-    public Venue save(VenueDto command) {
+    public VenueDto save(CreateVenueCommand command) {
 
-        Venue venue = new Venue();
-        venue.setName(command.getName());
-        venue.setCode(command.getCode());
-        venue.setAvailableSeats(command.getAvailableSeats());
+        if(venueRepository.findVenueByCode(command.getCode()).isPresent()){
+            throw new IllegalArgumentException("Venue with code " + command.getCode() + " already exists!");
+        }
+        Venue newVenue = venueMapper.fromDto(command);
+        Venue savedVenue = venueRepository.save(newVenue);
 
-        return venueRepository.save(venue);
+        return venueMapper.toDto(savedVenue);
     }
-
     public Page<VenueDto> getAllVenues(Pageable pageable) {
         Page<Venue> venuePage = venueRepository.findAll(pageable);
-        return venuePage.map(VenueMapper::toDto);
+        return venuePage.map(venueMapper::toDtoWithEventCount);
     }
 }

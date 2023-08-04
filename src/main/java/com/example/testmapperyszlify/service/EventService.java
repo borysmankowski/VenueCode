@@ -28,18 +28,18 @@ public class EventService {
 
 
 
-    public EventDto saveEvent(int venueId, CreateEventCommand command) {
+    public EventDto saveEvent(int venueCode, CreateEventCommand command) {
 
-        Venue venue = venueRepository.findById(venueId)
-                .orElseThrow(() -> new EntityNotFoundException("There is no such Venue with id: " + venueId));
+        Venue venue = venueRepository.findVenueByCode(venueCode)
+                .orElseThrow(() -> new EntityNotFoundException("There is no such Venue with code: " + venueCode));
 
-        if (command.getDate().isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("Event date cannot be in the past.");
-        }
+//        if (command.getDate().isBefore(LocalDate.now())) {
+//            throw new IllegalArgumentException("Event date cannot be in the past.");
+//        }
 
-        if (command.getPrice() < 0) {
-            throw new IllegalArgumentException("Event price cannot be negative.");
-        }
+//        if (command.getPrice() < 0) {
+//            throw new IllegalArgumentException("Event price cannot be negative.");
+//        }
 
         if (command.getSize() > venue.getAvailableSeats()) {
             throw new IllegalArgumentException("Event size cannot exceed available seats in the venue.");
