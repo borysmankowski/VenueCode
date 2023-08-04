@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Date;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -33,16 +35,12 @@ public class EventService {
         Venue venue = venueRepository.findVenueByCode(venueCode)
                 .orElseThrow(() -> new EntityNotFoundException("There is no such Venue with code: " + venueCode));
 
-//        if (command.getDate().isBefore(LocalDate.now())) {
-//            throw new IllegalArgumentException("Event date cannot be in the past.");
-//        }
-
-//        if (command.getPrice() < 0) {
-//            throw new IllegalArgumentException("Event price cannot be negative.");
-//        }
-
         if (command.getSize() > venue.getAvailableSeats()) {
             throw new IllegalArgumentException("Event size cannot exceed available seats in the venue.");
+        }
+
+        if(eventRepository.existsByVenueCodeAndDate(venueCode,command.getDate())){
+            throw new IllegalArgumentException("Event is already happening at this venue on that day!");
         }
 
         Event toSave = EventMapper.fromDto(command);

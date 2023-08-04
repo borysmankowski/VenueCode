@@ -24,6 +24,7 @@ public class VenueService {
         if(venueRepository.findVenueByCode(command.getCode()).isPresent()){
             throw new IllegalArgumentException("Venue with code " + command.getCode() + " already exists!");
         }
+
         Venue newVenue = venueMapper.fromDto(command);
         Venue savedVenue = venueRepository.save(newVenue);
 
