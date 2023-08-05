@@ -1,6 +1,5 @@
 package com.example.testmapperyszlify.service;
 
-import com.example.testmapperyszlify.exception.ResourceNotFoundException;
 import com.example.testmapperyszlify.mapper.EventMapper;
 import com.example.testmapperyszlify.model.CreateEventCommand;
 import com.example.testmapperyszlify.model.Event;
@@ -9,6 +8,7 @@ import com.example.testmapperyszlify.model.Venue;
 import com.example.testmapperyszlify.repository.EventRepository;
 import com.example.testmapperyszlify.repository.VenueRepository;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,14 +27,12 @@ public class EventService {
 
     private final VenueRepository venueRepository;
 
-    private final EventMapper eventMapper;
 
-
-
+    @Transactional
     public EventDto saveEvent(int venueCode, CreateEventCommand command) {
 
-        Venue venue = venueRepository.findVenueByCode(venueCode)
-                .orElseThrow(() -> new ResourceNotFoundException("Venue","id",venueCode));
+        Venue venue = venueRepository.findVenueByCodeForLock(venueCode)
+                .orElseThrow(() -> new EntityNotFoundException("There is no such Venue with code: " + venueCode));
 
         if (command.getSize() > venue.getAvailableSeats()) {
             throw new IllegalArgumentException("Event size cannot exceed available seats in the venue.");
