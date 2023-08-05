@@ -33,8 +33,9 @@ public class VenueController {
     }
 
     @PostMapping("/{venueCode}/events")
-    public EventDto createEvent (@PathVariable int venueCode, @RequestBody @Valid CreateEventCommand command) {
-        return eventService.saveEvent(venueCode,command);
+    public ResponseEntity<EventDto> createEvent (@PathVariable int venueCode, @RequestBody @Valid CreateEventCommand command) {
+        EventDto createdEvent = eventService.saveEvent(venueCode,command);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdEvent);
     }
 
     @GetMapping("/events")
