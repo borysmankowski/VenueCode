@@ -1,5 +1,6 @@
 package com.example.testmapperyszlify.service;
 
+import com.example.testmapperyszlify.exception.ResourceNotFoundException;
 import com.example.testmapperyszlify.mapper.EventMapper;
 import com.example.testmapperyszlify.model.CreateEventCommand;
 import com.example.testmapperyszlify.model.Event;
@@ -33,7 +34,7 @@ public class EventService {
     public EventDto saveEvent(int venueCode, CreateEventCommand command) {
 
         Venue venue = venueRepository.findVenueByCode(venueCode)
-                .orElseThrow(() -> new EntityNotFoundException("There is no such Venue with code: " + venueCode));
+                .orElseThrow(() -> new ResourceNotFoundException("Venue","id",venueCode));
 
         if (command.getSize() > venue.getAvailableSeats()) {
             throw new IllegalArgumentException("Event size cannot exceed available seats in the venue.");
