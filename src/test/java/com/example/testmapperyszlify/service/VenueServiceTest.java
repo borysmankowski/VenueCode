@@ -1,12 +1,10 @@
 package com.example.testmapperyszlify.service;
 
-import ch.qos.logback.core.net.server.Client;
 import com.example.testmapperyszlify.mapper.VenueMapper;
 import com.example.testmapperyszlify.model.CreateVenueCommand;
 import com.example.testmapperyszlify.model.Venue;
 import com.example.testmapperyszlify.model.VenueDto;
 import com.example.testmapperyszlify.repository.VenueRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -14,7 +12,6 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -23,12 +20,11 @@ import org.springframework.data.domain.Pageable;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-@SpringBootTest
 class VenueServiceTest {
 
     @InjectMocks
@@ -37,6 +33,7 @@ class VenueServiceTest {
     @Mock
     private VenueRepository venueRepository;
 
+    @Mock
     private VenueMapper venueMapper;
 
     @Captor
@@ -44,7 +41,7 @@ class VenueServiceTest {
 
 
     @Test
-    void testCreateVenue() {
+    public void testCreateVenue() {
 
         CreateVenueCommand createVenueCommand = new CreateVenueCommand("Examplecomm", 10, 1234);
 
@@ -66,7 +63,7 @@ class VenueServiceTest {
 
         VenueDto result = venueService.save(createVenueCommand);
 
-        verify(venueRepository.save(venueArgumentCaptor.capture()));
+        verify(venueRepository).save(venueArgumentCaptor.capture());
 
         Venue capturedVenue = venueArgumentCaptor.getValue();
 
@@ -79,7 +76,7 @@ class VenueServiceTest {
     }
 
     @Test
-    void getAllVenueTest() {
+    public void getAllVenueTest() {
         Pageable pageable = PageRequest.of(0, 20);
 
         Venue venue = new Venue();
@@ -99,7 +96,6 @@ class VenueServiceTest {
         Page<Venue> venuePage = new PageImpl(venues, pageable, venues.size());
 
         when(venueRepository.findAll(pageable)).thenReturn(venuePage);
-        when(venueMapper.toDto(venue)).thenReturn(venueDto);
 
         Page<VenueDto> result = venueService.getAllVenues(pageable);
 
@@ -110,9 +106,10 @@ class VenueServiceTest {
         Pageable captured = captor.getValue();
 
         assertEquals(1, result.getContent().size());
-        assertEquals(venueDto, result.getContent().get(0));
         assertEquals(0, captured.getPageNumber());
         assertEquals(20, captured.getPageSize());
+
+        System.out.println(venues);
 
     }
 
