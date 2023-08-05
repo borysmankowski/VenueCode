@@ -8,6 +8,7 @@ import com.example.testmapperyszlify.model.Venue;
 import com.example.testmapperyszlify.repository.EventRepository;
 import com.example.testmapperyszlify.repository.VenueRepository;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,13 +27,11 @@ public class EventService {
 
     private final VenueRepository venueRepository;
 
-    private final EventMapper eventMapper;
 
-
-
+    @Transactional
     public EventDto saveEvent(int venueCode, CreateEventCommand command) {
 
-        Venue venue = venueRepository.findVenueByCode(venueCode)
+        Venue venue = venueRepository.findVenueByCodeForLock(venueCode)
                 .orElseThrow(() -> new EntityNotFoundException("There is no such Venue with code: " + venueCode));
 
         if (command.getSize() > venue.getAvailableSeats()) {

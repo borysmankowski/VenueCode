@@ -5,6 +5,7 @@ import com.example.testmapperyszlify.model.CreateVenueCommand;
 import com.example.testmapperyszlify.model.Venue;
 import com.example.testmapperyszlify.model.VenueDto;
 import com.example.testmapperyszlify.repository.VenueRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
