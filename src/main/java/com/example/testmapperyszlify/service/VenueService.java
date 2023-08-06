@@ -12,6 +12,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class VenueService {
@@ -22,7 +24,7 @@ public class VenueService {
 
     public VenueDto save(CreateVenueCommand command) {
 
-        if(venueRepository.findVenueByCode(command.getCode()).isPresent()){
+        if (venueRepository.findVenueByCode(command.getCode()).isPresent()) {
             throw new IllegalArgumentException("Venue with code " + command.getCode() + " already exists!");
         }
 
@@ -31,6 +33,7 @@ public class VenueService {
 
         return venueMapper.toDto(savedVenue);
     }
+
     public Page<VenueDto> getAllVenues(Pageable pageable) {
         Page<Venue> venuePage = venueRepository.findAll(pageable);
         return venuePage.map(VenueMapper::toDtoWithEventCount);

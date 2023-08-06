@@ -23,9 +23,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class VenueServiceTest {
@@ -114,30 +113,12 @@ class VenueServiceTest {
         Pageable captured = captor.getValue();
 
         assertEquals(1, result.getContent().size());
-        assertEquals(venueDto.getId(),result.getContent().get(0).getId());
-        assertEquals(venueDto.getName(),result.getContent().get(0).getName());
-        assertEquals(venueDto.getAvailableSeats(),result.getContent().get(0).getAvailableSeats());
-        assertEquals(venueDto.getCode(),result.getContent().get(0).getCode());
+        assertEquals(venueDto.getId(), result.getContent().get(0).getId());
+        assertEquals(venueDto.getName(), result.getContent().get(0).getName());
+        assertEquals(venueDto.getAvailableSeats(), result.getContent().get(0).getAvailableSeats());
+        assertEquals(venueDto.getCode(), result.getContent().get(0).getCode());
         assertEquals(0, captured.getPageNumber());
         assertEquals(20, captured.getPageSize());
-    }
-
-    @Test
-    void testFindByCode(){
-        Venue venue = new Venue();
-        venue.setId(1);
-        venue.setName("Example");
-        venue.setCode(123);
-        venue.setAvailableSeats(1000);
-
-        when(venueRepository.findVenueByCodeForLock(venue.getCode())).thenReturn(Optional.of(venue));
-
-        VenueDto result = venueService
-    }
-
-    @Test
-    void testFindByCode_VenueNotFound_ThrowsException(){
-
     }
 
 }
