@@ -20,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -121,5 +122,22 @@ class VenueServiceTest {
         assertEquals(20, captured.getPageSize());
     }
 
+    @Test
+    void testFindByCode(){
+        Venue venue = new Venue();
+        venue.setId(1);
+        venue.setName("Example");
+        venue.setCode(123);
+        venue.setAvailableSeats(1000);
+
+        when(venueRepository.findVenueByCodeForLock(venue.getCode())).thenReturn(Optional.of(venue));
+
+        VenueDto result = venueService
+    }
+
+    @Test
+    void testFindByCode_VenueNotFound_ThrowsException(){
+
+    }
 
 }
