@@ -2,6 +2,7 @@ package com.example.testmapperyszlify.service;
 
 import com.example.testmapperyszlify.mapper.VenueMapper;
 import com.example.testmapperyszlify.model.CreateVenueCommand;
+import com.example.testmapperyszlify.model.Event;
 import com.example.testmapperyszlify.model.Venue;
 import com.example.testmapperyszlify.model.VenueDto;
 import com.example.testmapperyszlify.repository.VenueRepository;
@@ -19,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
@@ -44,6 +46,7 @@ class VenueServiceTest {
     public void testCreateVenue() {
 
         CreateVenueCommand createVenueCommand = new CreateVenueCommand("Examplecomm", 10, 1234);
+
 
         Venue venue = new Venue();
         venue.setId(1);
@@ -79,11 +82,15 @@ class VenueServiceTest {
     public void getAllVenueTest() {
         Pageable pageable = PageRequest.of(0, 20);
 
+        Event event = new Event();
+        event.setId(1);
+
         Venue venue = new Venue();
         venue.setId(1);
         venue.setName("Example");
         venue.setCode(123);
         venue.setAvailableSeats(1000);
+        venue.setListOfEvents(Set.of(event));
 
         VenueDto venueDto = new VenueDto();
         venueDto.setId(1);
@@ -106,11 +113,12 @@ class VenueServiceTest {
         Pageable captured = captor.getValue();
 
         assertEquals(1, result.getContent().size());
+        assertEquals(venueDto.getId(),result.getContent().get(0).getId());
+        assertEquals(venueDto.getName(),result.getContent().get(0).getName());
+        assertEquals(venueDto.getAvailableSeats(),result.getContent().get(0).getAvailableSeats());
+        assertEquals(venueDto.getCode(),result.getContent().get(0).getCode());
         assertEquals(0, captured.getPageNumber());
         assertEquals(20, captured.getPageSize());
-
-        System.out.println(venues);
-
     }
 
 

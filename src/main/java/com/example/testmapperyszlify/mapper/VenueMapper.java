@@ -26,10 +26,15 @@ public class VenueMapper {
                 .build();
     }
 
-    public VenueDto toDtoWithEventCount(Venue venue){
-        VenueDto toReturnDto = toDto(venue);
-        toReturnDto.setNumberOfEvents(venue.getListOfEvents().size());
+    public static VenueDto toDtoWithEventCount(Venue venue){
 
-        return toReturnDto;
+        return VenueDto.builder()
+                .id(venue.getId())
+                .name(venue.getName())
+                .code(venue.getCode())
+                .availableSeats(venue.getAvailableSeats())
+                .numberOfEvents(venue.getListOfEvents().size())
+                .build();
+
     }
 }
