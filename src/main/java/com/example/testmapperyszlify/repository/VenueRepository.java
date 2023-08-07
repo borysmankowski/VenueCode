@@ -1,6 +1,7 @@
 package com.example.testmapperyszlify.repository;
 
 import com.example.testmapperyszlify.model.Venue;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

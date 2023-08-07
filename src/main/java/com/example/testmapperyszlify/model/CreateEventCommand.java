@@ -1,16 +1,13 @@
 package com.example.testmapperyszlify.model;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.aspectj.apache.bcel.ExceptionConstants;
 
 import java.time.LocalDate;
-import java.util.Date;
-
+@NoArgsConstructor
 @AllArgsConstructor
 @Data
 @Builder
@@ -31,4 +28,5 @@ public class CreateEventCommand {
     @NotNull(message = "Date cannot be null")
     @Future
     private LocalDate date;
+
 }

@@ -1,5 +1,6 @@
 package com.example.testmapperyszlify.service;
 
+import com.example.testmapperyszlify.exception.ExceedingResourceException;
 import com.example.testmapperyszlify.mapper.VenueMapper;
 import com.example.testmapperyszlify.model.CreateVenueCommand;
 import com.example.testmapperyszlify.model.Event;
@@ -75,6 +76,42 @@ class VenueServiceTest {
         assertEquals("Example", capturedVenue.getName());
         assertEquals(123, capturedVenue.getCode());
         assertEquals(1000, capturedVenue.getAvailableSeats());
+
+    }
+
+    @Test
+    void testSaveEvent_findVenueForLock() {
+        Venue venue = new Venue();
+        venue.setId(1);
+        venue.setName("John");
+        venue.setCode(1);
+        venue.setAvailableSeats(100);
+
+        when(venueRepository.findVenueByCodeForLock(venue.getCode())).thenReturn(Optional.of(venue));
+
+        Optional<Venue> result = venueRepository.findVenueByCodeForLock(venue.getCode());
+
+        assertTrue(result.isPresent());
+        assertEquals(venue.getId(), result.get().getId());
+        assertEquals(venue.getName(), result.get().getName());
+        assertEquals(venue.getCode(), result.get().getCode());
+        assertEquals(venue.getAvailableSeats(), result.get().getAvailableSeats());
+
+        verify(venueRepository, times(1)).findVenueByCodeForLock(venue.getCode());
+    }
+
+    @Test
+    void testSaveEvent_findVenueForLock_NotFound_ThrowsException(){
+        String exceptionMsg = "Venue not found with code: '1";
+        CreateVenueCommand createVenueCommand = new CreateVenueCommand();
+        createVenueCommand.setCode(456);
+        when(venueRepository.findVenueByCode(createVenueCommand.getCode())).thenReturn(Optional.empty());
+
+        ExceedingResourceException exception = assertThrows(
+                ExceedingResourceException.class,
+                ()-> venueService.save(createVenueCommand));
+
+        assertEquals(exceptionMsg,exception.getMessage());
 
     }
 

@@ -1,5 +1,6 @@
 package com.example.testmapperyszlify.service;
 
+import com.example.testmapperyszlify.exception.ExceedingResourceException;
 import com.example.testmapperyszlify.mapper.VenueMapper;
 import com.example.testmapperyszlify.model.CreateVenueCommand;
 import com.example.testmapperyszlify.model.Venue;
@@ -25,7 +26,7 @@ public class VenueService {
     public VenueDto save(CreateVenueCommand command) {
 
         if (venueRepository.findVenueByCode(command.getCode()).isPresent()) {
-            throw new IllegalArgumentException("Venue with code " + command.getCode() + " already exists!");
+            throw new ExceedingResourceException("Venue with code " + command.getCode() + " already exists!");
         }
 
         Venue newVenue = venueMapper.fromDto(command);
