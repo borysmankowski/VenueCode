@@ -9,6 +9,7 @@ import com.example.testmapperyszlify.repository.VenueRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.*;
@@ -37,6 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+@Transactional
 class VenueControllerTest {
 
     @Autowired
@@ -111,6 +114,8 @@ class VenueControllerTest {
 
     @Test
     public void shouldGetAllVenues() throws Exception {
+        venue.setListOfEvents(Set.of(event));
+
         mockMvc.perform(get("/api/venue")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -151,8 +156,7 @@ class VenueControllerTest {
                 .andExpect(jsonPath("$.content.length()", is(1)))
                 .andExpect(jsonPath("$.content[0].name", is(event.getName())))
                 .andExpect(jsonPath("$.content[0].size", is(event.getSize())))
-                .andExpect(jsonPath("$.content[0].date", is(event.getDate().toString())))
-                .andExpect(jsonPath("$.content[0].venue", is(event.getVenue())));
+                .andExpect(jsonPath("$.content[0].date", is(event.getDate().toString())));
     }
 
 

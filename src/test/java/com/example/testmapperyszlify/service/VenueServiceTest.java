@@ -87,37 +87,27 @@ class VenueServiceTest {
         venue.setCode(1);
         venue.setAvailableSeats(100);
 
-        CreateVenueCommand createVenueCommand = new CreateVenueCommand();
-        createVenueCommand.setCode(456); // Match with venue.getCode()
+        int existingVenueCode = 2;
+        CreateVenueCommand command = new CreateVenueCommand();
 
-        Optional<VenueDto> result = venueRepository.findVenueByCodeForLock(venue.getCode())).thenReturn(Optional.of(venue));
+        command.setCode(existingVenueCode);
 
-        // Act
-//        Optional<VenueDto> result = Optional.ofNullable(venueService.save(createVenueCommand));
-//
-//        // Assert
-//        assertTrue(result.isPresent());
-//        assertEquals(venue.getId(), result.get().getId());
-//        assertEquals(venue.getName(), result.get().getName());
-//        assertEquals(venue.getCode(), result.get().getCode());
-//        assertEquals(venue.getAvailableSeats(), result.get().getAvailableSeats());
-//
-//        verify(venueRepository, times(1)).findVenueByCodeForLock(venue.getCode());
+        Venue existingVenue = new Venue();
+        existingVenue.setCode(existingVenueCode);
 
-         Optional.ofNullable(venueService.save(createVenueCommand));
+        when(venueRepository.findVenueByCode(existingVenueCode)).thenReturn(Optional.of(existingVenue));
 
-        assertTrue(result.isPresent());
-        assertEquals(venue.getId(), result.get().getId());
-        assertEquals(venue.getName(), result.get().getName());
-        assertEquals(venue.getCode(), result.get().getCode());
-        assertEquals(venue.getAvailableSeats(), result.get().getAvailableSeats());
+        // Act & Assert
+        assertThrows(ExceedingResourceException.class, () -> venueService.save(command));
 
-        verify(venueRepository, times(1)).findVenueByCodeForLock(venue.getCode());
+        verify(venueRepository).findVenueByCode(existingVenueCode);
+        verify(venueRepository, never()).save(any(Venue.class));
+
     }
 
 
     @Test
-    void testSaveEvent_findVenueForLock_AlreadyExists_ThrowsException(){
+    void testSaveEvent_findVenueForLock_VenueAlreadyExists_ThrowsException(){
         String exceptionMsg = "Venue with code 456 already exists!";
         Venue venue = new Venue();
 
