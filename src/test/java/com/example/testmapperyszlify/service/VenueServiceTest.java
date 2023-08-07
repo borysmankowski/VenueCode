@@ -87,9 +87,24 @@ class VenueServiceTest {
         venue.setCode(1);
         venue.setAvailableSeats(100);
 
-        when(venueRepository.findVenueByCodeForLock(venue.getCode())).thenReturn(Optional.of(venue));
+        CreateVenueCommand createVenueCommand = new CreateVenueCommand();
+        createVenueCommand.setCode(456); // Match with venue.getCode()
 
-        Optional<Venue> result = venueRepository.findVenueByCodeForLock(venue.getCode());
+        Optional<VenueDto> result = venueRepository.findVenueByCodeForLock(venue.getCode())).thenReturn(Optional.of(venue));
+
+        // Act
+//        Optional<VenueDto> result = Optional.ofNullable(venueService.save(createVenueCommand));
+//
+//        // Assert
+//        assertTrue(result.isPresent());
+//        assertEquals(venue.getId(), result.get().getId());
+//        assertEquals(venue.getName(), result.get().getName());
+//        assertEquals(venue.getCode(), result.get().getCode());
+//        assertEquals(venue.getAvailableSeats(), result.get().getAvailableSeats());
+//
+//        verify(venueRepository, times(1)).findVenueByCodeForLock(venue.getCode());
+
+         Optional.ofNullable(venueService.save(createVenueCommand));
 
         assertTrue(result.isPresent());
         assertEquals(venue.getId(), result.get().getId());
@@ -100,12 +115,16 @@ class VenueServiceTest {
         verify(venueRepository, times(1)).findVenueByCodeForLock(venue.getCode());
     }
 
+
     @Test
-    void testSaveEvent_findVenueForLock_NotFound_ThrowsException(){
-        String exceptionMsg = "Venue not found with code: '1";
+    void testSaveEvent_findVenueForLock_AlreadyExists_ThrowsException(){
+        String exceptionMsg = "Venue with code 456 already exists!";
+        Venue venue = new Venue();
+
         CreateVenueCommand createVenueCommand = new CreateVenueCommand();
+
         createVenueCommand.setCode(456);
-        when(venueRepository.findVenueByCode(createVenueCommand.getCode())).thenReturn(Optional.empty());
+        when(venueRepository.findVenueByCode(createVenueCommand.getCode())).thenReturn(Optional.of(venue));
 
         ExceedingResourceException exception = assertThrows(
                 ExceedingResourceException.class,

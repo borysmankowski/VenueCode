@@ -18,5 +18,6 @@ public class EventDto {
     private int price;
     private int size;
     private LocalDate date;
+    private Venue venue;
 
 }

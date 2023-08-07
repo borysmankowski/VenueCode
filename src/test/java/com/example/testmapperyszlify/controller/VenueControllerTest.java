@@ -69,6 +69,7 @@ class VenueControllerTest {
                 .id(1)
                 .name("event")
                 .size(1)
+                .price(1)
                 .date(LocalDate.now().plusDays(45))
                 .venue(venue)
                 .build();
@@ -125,6 +126,7 @@ class VenueControllerTest {
         CreateEventCommand createEventCommand = new CreateEventCommand();
         createEventCommand.setSize(1);
         createEventCommand.setName("Tadziu");
+        createEventCommand.setPrice(1);
         createEventCommand.setDate(LocalDate.now().plusDays(30));
 
         mockMvc.perform(post("/api/venue/{venueCode}/events",venue.getCode())
@@ -133,6 +135,7 @@ class VenueControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value(createEventCommand.getName()))
                 .andExpect(jsonPath("$.size").value(createEventCommand.getSize()))
+                .andExpect(jsonPath("$.price").value(createEventCommand.getPrice()))
                 .andExpect(jsonPath("$.date").value(createEventCommand.getDate().toString()));
 
         Optional<Venue> savedVenue = venueRepository.findVenueByCodeForLock(venue.getCode());
