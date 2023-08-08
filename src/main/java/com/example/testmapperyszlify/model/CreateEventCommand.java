@@ -29,4 +29,6 @@ public class CreateEventCommand {
     @Future
     private LocalDate date;
 
+    private int venueCode;
+
 }

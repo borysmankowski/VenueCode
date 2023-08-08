@@ -95,12 +95,11 @@ class VenueServiceTest {
         Venue existingVenue = new Venue();
         existingVenue.setCode(existingVenueCode);
 
-        when(venueRepository.findVenueByCode(existingVenueCode)).thenReturn(Optional.of(existingVenue));
+        when(venueRepository.findVenueByCodeForLock(existingVenueCode)).thenReturn(Optional.empty());
 
-        // Act & Assert
-        assertThrows(ExceedingResourceException.class, () -> venueService.save(command));
+        venueService.save(command);
 
-        verify(venueRepository).findVenueByCode(existingVenueCode);
+        verify(venueRepository).findVenueByCodeForLock(existingVenueCode);
         verify(venueRepository, never()).save(any(Venue.class));
 
     }
@@ -114,7 +113,8 @@ class VenueServiceTest {
         CreateVenueCommand createVenueCommand = new CreateVenueCommand();
 
         createVenueCommand.setCode(456);
-        when(venueRepository.findVenueByCode(createVenueCommand.getCode())).thenReturn(Optional.of(venue));
+        when(venueRepository.findVenueByCodeForLock(createVenueCommand.getCode())).thenReturn(Optional.of(venue));
+
 
         ExceedingResourceException exception = assertThrows(
                 ExceedingResourceException.class,

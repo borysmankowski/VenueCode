@@ -5,6 +5,9 @@ import com.example.testmapperyszlify.model.Venue;
 import com.example.testmapperyszlify.model.VenueDto;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+import java.util.Set;
+
 @Component
 public class VenueMapper {
 
@@ -33,7 +36,7 @@ public class VenueMapper {
                 .name(venue.getName())
                 .code(venue.getCode())
                 .availableSeats(venue.getAvailableSeats())
-                .numberOfEvents(venue.getListOfEvents().size())
+                .numberOfEvents(Optional.ofNullable(venue.getListOfEvents()).map(Set::size).orElse(0))
                 .build();
 
     }
