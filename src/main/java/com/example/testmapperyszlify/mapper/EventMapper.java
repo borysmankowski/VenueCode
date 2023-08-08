@@ -27,6 +27,7 @@ public class EventMapper {
                 .price(event.getPrice())
                 .size(event.getSize())
                 .date(event.getDate())
+                .venueCode(event.getVenue().getCode())
                 .build();
     }
 }
