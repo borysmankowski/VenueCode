@@ -6,9 +6,7 @@ import com.example.testmapperyszlify.model.Event;
 import com.example.testmapperyszlify.model.Venue;
 import com.example.testmapperyszlify.repository.EventRepository;
 import com.example.testmapperyszlify.repository.VenueRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,17 +21,16 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.hamcrest.Matchers.is;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -81,7 +78,7 @@ class VenueControllerTest {
     }
 
     @Test
-    void shouldCreateVenueTest() throws Exception {
+    void shouldCreateVenue() throws Exception {
 
         CreateVenueCommand createVenueCommand = new CreateVenueCommand();
         createVenueCommand.setName("Example");
@@ -114,7 +111,6 @@ class VenueControllerTest {
 
     @Test
     public void shouldGetAllVenues() throws Exception {
-        venue.setListOfEvents(Set.of(event));
 
         mockMvc.perform(get("/api/venue")
                         .contentType(MediaType.APPLICATION_JSON))
@@ -122,6 +118,7 @@ class VenueControllerTest {
                 .andExpect(jsonPath("$.content.length()", is(1)))
                 .andExpect(jsonPath("$.content[0].name", is(venue.getName())))
                 .andExpect(jsonPath("$.content[0].code", is(venue.getCode())))
+                .andExpect(jsonPath("$.content[0].numberOfEvents", is(0)))
                 .andExpect(jsonPath("$.content[0].availableSeats", is(venue.getAvailableSeats())));
     }
 

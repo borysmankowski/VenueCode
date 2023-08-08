@@ -23,9 +23,10 @@ public class VenueService {
 
     private final VenueMapper venueMapper;
 
+    @Transactional
     public VenueDto save(CreateVenueCommand command) {
 
-        if (venueRepository.findVenueByCode(command.getCode()).isPresent()) {
+        if (venueRepository.findVenueByCodeForLock(command.getCode()).isPresent()) {
             throw new ExceedingResourceException("Venue with code " + command.getCode() + " already exists!");
         }
 

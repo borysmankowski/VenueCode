@@ -44,7 +44,7 @@ public class EventService {
             throw new ExceedingResourceException("Event is already happening at this venue on that day!");
         }
 
-        Event toSave = EventMapper.fromDto(command);
+        Event toSave = EventMapper.fromDto(command,venueCode);
         toSave.setVenue(venue);
 
         Event saved = eventRepository.save(toSave);
