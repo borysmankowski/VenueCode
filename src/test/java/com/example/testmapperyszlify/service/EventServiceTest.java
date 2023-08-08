@@ -44,12 +44,15 @@ class EventServiceTest {
         Event event = new Event();
         Venue venue = new Venue();
         venue.setAvailableSeats(10);
+        venue.setCode(10);
         int venueCode = 1;
+        event.setVenue(venue);
 
         CreateEventCommand command = CreateEventCommand.builder()
                 .name("example")
                 .size(1)
                 .price(10)
+                .venue(venue)
                 .date(LocalDate.now().plusDays(10))
                 .build();
 
@@ -74,18 +77,22 @@ class EventServiceTest {
     void testFindAll() {
 
         Pageable pageable = PageRequest.of(0, 20);
+        Venue venue = new Venue();
+        venue.setCode(10);
 
         Event event = new Event();
         event.setId(1);
         event.setName("Example");
         event.setPrice(1);
         event.setSize(100);
+        event.setVenue(venue);
 
         EventDto eventDto = new EventDto();
         eventDto.setId(1);
         eventDto.setName("Example");
         eventDto.setSize(100);
         eventDto.setPrice(1);
+        eventDto.setVenueCode(1);
 
         List<Event> events = Arrays.asList(event);
 
