@@ -52,7 +52,7 @@ class EventServiceTest {
                 .name("example")
                 .size(1)
                 .price(10)
-                .venue(venue)
+                .venueCode(venue.getCode())
                 .date(LocalDate.now().plusDays(10))
                 .build();
 

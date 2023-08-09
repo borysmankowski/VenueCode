@@ -53,7 +53,7 @@ public class EventService {
     }
 
     public Page<EventDto> getAllEvents(Pageable pageable) {
-        Page<Event> eventPage = eventRepository.findAll(pageable);
+        Page<Event> eventPage = eventRepository.findAllBy(pageable);
         return eventPage.map(EventMapper::toDto);
     }
 }
