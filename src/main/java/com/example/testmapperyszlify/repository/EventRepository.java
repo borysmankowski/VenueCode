@@ -15,7 +15,7 @@ import java.util.Optional;
 public interface EventRepository extends JpaRepository<Event,Integer> {
 
     boolean existsByVenueCodeAndDate(@Param("code")int code,@Param("date") LocalDate date);
-    @Query("SELECT e FROM Event e LEFT JOIN FETCH e.venue")
+    @Query("SELECT e FROM Event e JOIN FETCH e.venue")
     Page<Event> findAllBy(Pageable pageable);
 
 }

@@ -3,7 +3,6 @@ package com.example.testmapperyszlify.service;
 import com.example.testmapperyszlify.model.*;
 import com.example.testmapperyszlify.repository.EventRepository;
 import com.example.testmapperyszlify.repository.VenueRepository;
-import net.bytebuddy.asm.Advice;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -56,13 +55,13 @@ class EventServiceTest {
                 .date(LocalDate.now().plusDays(10))
                 .build();
 
-        when(venueRepository.findVenueByCodeForLock(1)).thenReturn(Optional.of(venue));
+        when(venueRepository.findVenueByCode(1)).thenReturn(Optional.of(venue));
         when(eventRepository.save(any(Event.class))).thenReturn(event);
 
         EventDto result = eventService.saveEvent(venueCode,command);
 
         assertNotNull(result);
-        verify(venueRepository,times(1)).findVenueByCodeForLock(venueCode);
+        verify(venueRepository,times(1)).findVenueByCode(venueCode);
         verify(eventRepository,times(1)).save(eventArgumentCaptor.capture());
         Event saved = eventArgumentCaptor.getValue();
 
@@ -98,13 +97,13 @@ class EventServiceTest {
 
         Page<Event> eventPage = new PageImpl(events, pageable, events.size());
 
-        when(eventRepository.findAll(pageable)).thenReturn(eventPage);
+        when(eventRepository.findAllBy(pageable)).thenReturn(eventPage);
 
         Page<EventDto> result = eventService.getAllEvents(pageable);
 
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
 
-        verify(eventRepository).findAll(captor.capture());
+        verify(eventRepository).findAllBy(captor.capture());
 
         Pageable captured = captor.getValue();
 

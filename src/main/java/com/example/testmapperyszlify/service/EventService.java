@@ -9,17 +9,11 @@ import com.example.testmapperyszlify.model.EventDto;
 import com.example.testmapperyszlify.model.Venue;
 import com.example.testmapperyszlify.repository.EventRepository;
 import com.example.testmapperyszlify.repository.VenueRepository;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.sql.Date;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -33,7 +27,7 @@ public class EventService {
     @Transactional
     public EventDto saveEvent(int venueCode, CreateEventCommand command) {
 
-        Venue venue = venueRepository.findVenueByCodeForLock(venueCode)
+        Venue venue = venueRepository.findVenueByCode(venueCode)
                 .orElseThrow(() -> new ResourceNotFoundException("resource","field", venueCode));
 
         if (command.getSize() > venue.getAvailableSeats()) {
