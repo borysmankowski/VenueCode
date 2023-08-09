@@ -22,12 +22,12 @@ public class CreateEventCommand {
     private int price;
 
 
-    @Positive(message = "Number of available seats cannot be blank")
+    @Positive(message = "Number of available seats has to be a positive number")
     private int size;
 
     @NotNull(message = "Date cannot be null")
     @Future
     private LocalDate date;
 
-    private Venue venue;
+    private int venueCode;
 }

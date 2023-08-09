@@ -16,9 +16,9 @@ public class CreateVenueCommand {
     @Pattern(regexp = "[A-Z][a-z]{1,19}", message = "Venue name has to match the pattern {regexp}")
     private String name;
 
-    @NotNull(message = "Available seats cannot be blank or negative!")
+    @Positive(message = "Number of venue code has to be a positive number")
     private int code;
 
-    @NotNull(message = "Available seats cannot be blank or negative!")
+    @Positive(message = "Number of available seats has to be a positive number")
     private int availableSeats;
 }

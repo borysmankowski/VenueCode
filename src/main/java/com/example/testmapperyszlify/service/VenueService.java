@@ -37,7 +37,7 @@ public class VenueService {
     }
 
     public Page<VenueDto> getAllVenues(Pageable pageable) {
-        Page<Venue> venuePage = venueRepository.findAll(pageable);
+        Page<Venue> venuePage = venueRepository.findAllBy(pageable);
         return venuePage.map(VenueMapper::toDtoWithEventCount);
     }
 }
