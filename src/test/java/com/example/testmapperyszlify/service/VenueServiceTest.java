@@ -95,11 +95,11 @@ class VenueServiceTest {
         Venue existingVenue = new Venue();
         existingVenue.setCode(existingVenueCode);
 
-        when(venueRepository.findVenueByCodeForLock(existingVenueCode)).thenReturn(Optional.empty());
+        when(venueRepository.findVenueByCode(existingVenueCode)).thenReturn(Optional.empty());
 
         venueService.save(command);
 
-        verify(venueRepository).findVenueByCodeForLock(existingVenueCode);
+        verify(venueRepository).findVenueByCode(existingVenueCode);
         verify(venueRepository, never()).save(any(Venue.class));
 
     }
@@ -113,7 +113,7 @@ class VenueServiceTest {
         CreateVenueCommand createVenueCommand = new CreateVenueCommand();
 
         createVenueCommand.setCode(456);
-        when(venueRepository.findVenueByCodeForLock(createVenueCommand.getCode())).thenReturn(Optional.of(venue));
+        when(venueRepository.findVenueByCode(createVenueCommand.getCode())).thenReturn(Optional.of(venue));
 
 
         ExceedingResourceException exception = assertThrows(
@@ -148,13 +148,13 @@ class VenueServiceTest {
 
         Page<Venue> venuePage = new PageImpl(venues, pageable, venues.size());
 
-        when(venueRepository.findAll(pageable)).thenReturn(venuePage);
+        when(venueRepository.findAllBy(pageable)).thenReturn(venuePage);
 
         Page<VenueDto> result = venueService.getAllVenues(pageable);
 
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
 
-        verify(venueRepository).findAll(captor.capture());
+        verify(venueRepository).findAllBy(captor.capture());
 
         Pageable captured = captor.getValue();
 

@@ -11,9 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PostMapping;
 
-import java.util.Optional;
+import java.util.concurrent.locks.ReentrantLock;
 
 @Service
 @RequiredArgsConstructor
@@ -23,17 +22,25 @@ public class VenueService {
 
     private final VenueMapper venueMapper;
 
+    private final ReentrantLock venueLock = new ReentrantLock();
+
+
     @Transactional
     public VenueDto save(CreateVenueCommand command) {
+        venueLock.lock();
+        try {
+            if (venueRepository.findVenueByCode(command.getCode()).isPresent()) {
+                throw new ExceedingResourceException("Venue with code " + command.getCode() + " already exists!");
+            }
 
-        if (venueRepository.findVenueByCodeForLock(command.getCode()).isPresent()) {
-            throw new ExceedingResourceException("Venue with code " + command.getCode() + " already exists!");
+
+            Venue newVenue = venueMapper.fromDto(command);
+            Venue savedVenue = venueRepository.save(newVenue);
+
+            return venueMapper.toDto(savedVenue);
+        } finally {
+            venueLock.unlock();
         }
-
-        Venue newVenue = venueMapper.fromDto(command);
-        Venue savedVenue = venueRepository.save(newVenue);
-
-        return venueMapper.toDto(savedVenue);
     }
 
     public Page<VenueDto> getAllVenues(Pageable pageable) {

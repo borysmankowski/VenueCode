@@ -100,7 +100,7 @@ class VenueControllerTest {
         String responseContent = result.getResponse().getContentAsString();
         int createdVenueCode = objectMapper.readValue(responseContent,Venue.class).getCode();
 
-        Optional<Venue> createdVenueOptional = venueRepository.findVenueByCodeForLock(createdVenueCode);
+        Optional<Venue> createdVenueOptional = venueRepository.findVenueByCode(createdVenueCode);
         assertTrue(createdVenueOptional.isPresent());
 
         Venue createdVenue = createdVenueOptional.get();
@@ -140,7 +140,7 @@ class VenueControllerTest {
                 .andExpect(jsonPath("$.price").value(createEventCommand.getPrice()))
                 .andExpect(jsonPath("$.date").value(createEventCommand.getDate().toString()));
 
-        Optional<Venue> savedVenue = venueRepository.findVenueByCodeForLock(venue.getCode());
+        Optional<Venue> savedVenue = venueRepository.findVenueByCode(venue.getCode());
         assertTrue(savedVenue.isPresent());
 
     }
