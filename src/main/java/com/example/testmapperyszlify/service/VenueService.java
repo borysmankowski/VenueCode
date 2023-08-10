@@ -22,25 +22,17 @@ public class VenueService {
 
     private final VenueMapper venueMapper;
 
-    private final ReentrantLock venueLock = new ReentrantLock();
-
 
     @Transactional
     public VenueDto save(CreateVenueCommand command) {
-        venueLock.lock();
-        try {
-            if (venueRepository.findVenueByCode(command.getCode()).isPresent()) {
-                throw new ExceedingResourceException("Venue with code " + command.getCode() + " already exists!");
-            }
-
-
-            Venue newVenue = venueMapper.fromDto(command);
-            Venue savedVenue = venueRepository.save(newVenue);
-
-            return venueMapper.toDto(savedVenue);
-        } finally {
-            venueLock.unlock();
+        if (venueRepository.findVenueByCode(command.getCode()).isPresent()) {
+            throw new ExceedingResourceException("Venue with code " + command.getCode() + " already exists!");
         }
+
+        Venue newVenue = venueMapper.fromDto(command);
+        Venue savedVenue = venueRepository.save(newVenue);
+
+        return venueMapper.toDto(savedVenue);
     }
 
     public Page<VenueDto> getAllVenues(Pageable pageable) {

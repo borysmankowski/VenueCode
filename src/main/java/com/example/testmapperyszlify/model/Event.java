@@ -28,6 +28,7 @@ public class Event {
     private LocalDate date;
 
     @ManyToOne
+    @JoinColumn(unique = true)
     private Venue venue;
 
 }
