@@ -1,5 +1,6 @@
 package com.example.testmapperyszlify.service;
 
+import com.example.testmapperyszlify.exception.DateResourceException;
 import com.example.testmapperyszlify.exception.ExceedingResourceException;
 import com.example.testmapperyszlify.exception.ResourceNotFoundException;
 import com.example.testmapperyszlify.mapper.EventMapper;
@@ -35,7 +36,7 @@ public class EventService {
         }
 
         if(eventRepository.existsByVenueCodeAndDate(venueCode,command.getDate())){
-            throw new ExceedingResourceException("Event is already happening at this venue on that day!");
+            throw new DateResourceException("Event is already happening at this venue on that day!");
         }
 
         Event toSave = EventMapper.fromDto(command,venueCode);

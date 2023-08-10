@@ -15,6 +15,7 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Table(uniqueConstraints = {@UniqueConstraint(name = "UniqueVenueAndDate", columnNames = {"venue_code", "date"})})
 public class Event {
 
     @Id
@@ -28,7 +29,7 @@ public class Event {
     private LocalDate date;
 
     @ManyToOne
-    @JoinColumn(unique = true)
+    @JoinColumn(name = "venue_code")
     private Venue venue;
 
 }

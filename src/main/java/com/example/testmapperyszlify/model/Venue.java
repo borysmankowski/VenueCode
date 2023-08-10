@@ -17,7 +17,7 @@ public class Venue {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private String name;
-    @Column(unique = true)
+    @Column(unique = true, name = "venue_code")
     private int code;
     private int availableSeats;
 
