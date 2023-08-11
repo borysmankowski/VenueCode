@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/venue")
 public class VenueController {
 
-    private final EventService eventService;
     private final VenueService venueService;
 
     @PostMapping
@@ -32,16 +31,8 @@ public class VenueController {
         return ResponseEntity.ok(venueDtoPage);
     }
 
-    @PostMapping("/{venueCode}/events")
-    public ResponseEntity<EventDto> createEvent (@PathVariable int venueCode, @RequestBody @Valid CreateEventCommand command) {
-        EventDto createdEvent = eventService.saveEvent(venueCode,command);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdEvent);
-    }
 
-    @GetMapping("/events")
-    public ResponseEntity<Page<EventDto>> getAllEvents (Pageable pageable){
-        Page<EventDto> eventDtoPage = eventService.getAllEvents(pageable);
-        return ResponseEntity.ok(eventDtoPage);
-    }
+
+
 
 }
