@@ -27,4 +27,10 @@ public class GlobalExceptionHandler {
         throw new ExceedingResourceException(exception.getMessage());
     }
 
+    @ExceptionHandler(UniqueConstraintViolationException.class)
+    @ResponseStatus(HttpStatus.ALREADY_REPORTED)
+    public ExceptionDto UniqueConstraintViolationException(UniqueConstraintViolationException exception){
+        throw new UniqueConstraintViolationException(exception.getMessage());
+    }
+
 }

@@ -1,6 +1,7 @@
 package com.example.testmapperyszlify.service;
 
 import com.example.testmapperyszlify.exception.ExceedingResourceException;
+import com.example.testmapperyszlify.exception.UniqueConstraintViolationException;
 import com.example.testmapperyszlify.mapper.VenueMapper;
 import com.example.testmapperyszlify.model.CreateVenueCommand;
 import com.example.testmapperyszlify.model.Venue;
@@ -8,6 +9,7 @@ import com.example.testmapperyszlify.model.VenueDto;
 import com.example.testmapperyszlify.repository.VenueRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -25,14 +27,16 @@ public class VenueService {
 
     @Transactional
     public VenueDto save(CreateVenueCommand command) {
-        if (venueRepository.findVenueByCode(command.getCode()).isPresent()) {
-            throw new ExceedingResourceException("Venue with code " + command.getCode() + " already exists!");
+        try {
+
+            Venue newVenue = venueMapper.fromDto(command);
+            Venue savedVenue = venueRepository.save(newVenue);
+
+            return venueMapper.toDto(savedVenue);
+        } catch (DataIntegrityViolationException e) {
+
+            throw new UniqueConstraintViolationException("A unique constraint violation occurred.");
         }
-
-        Venue newVenue = venueMapper.fromDto(command);
-        Venue savedVenue = venueRepository.save(newVenue);
-
-        return venueMapper.toDto(savedVenue);
     }
 
     public Page<VenueDto> getAllVenues(Pageable pageable) {
