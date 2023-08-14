@@ -3,6 +3,7 @@ package com.example.testmapperyszlify.service;
 import com.example.testmapperyszlify.exception.DateResourceException;
 import com.example.testmapperyszlify.exception.ExceedingResourceException;
 import com.example.testmapperyszlify.exception.ResourceNotFoundException;
+import com.example.testmapperyszlify.exception.UniqueConstraintViolationException;
 import com.example.testmapperyszlify.mapper.EventMapper;
 import com.example.testmapperyszlify.model.CreateEventCommand;
 import com.example.testmapperyszlify.model.Event;
@@ -12,6 +13,7 @@ import com.example.testmapperyszlify.repository.EventRepository;
 import com.example.testmapperyszlify.repository.VenueRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -39,12 +41,16 @@ public class EventService {
             throw new DateResourceException("Event is already happening at this venue on that day!");
         }
 
-        Event toSave = EventMapper.fromDto(command,venueCode);
+        Event toSave = EventMapper.fromDto(command, venueCode);
         toSave.setVenue(venue);
 
-        Event saved = eventRepository.save(toSave);
+        try {
+            Event saved = eventRepository.save(toSave);
+            return EventMapper.toDto(saved);
 
-        return EventMapper.toDto(saved);
+        } catch (DataIntegrityViolationException e) {
+            throw new UniqueConstraintViolationException("A unique constraint violation occurred.");
+        }
     }
 
     public Page<EventDto> getAllEvents(Pageable pageable) {
