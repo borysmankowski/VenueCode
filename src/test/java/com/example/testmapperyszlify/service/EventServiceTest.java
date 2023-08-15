@@ -1,8 +1,13 @@
 package com.example.testmapperyszlify.service;
 
+import com.example.testmapperyszlify.exception.DateResourceException;
+import com.example.testmapperyszlify.exception.ExceedingResourceException;
+import com.example.testmapperyszlify.exception.ResourceNotFoundException;
+import com.example.testmapperyszlify.exception.UniqueConstraintViolationException;
 import com.example.testmapperyszlify.model.*;
 import com.example.testmapperyszlify.repository.EventRepository;
 import com.example.testmapperyszlify.repository.VenueRepository;
+import jakarta.persistence.OptimisticLockException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -10,6 +15,7 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -38,7 +44,7 @@ class EventServiceTest {
     private ArgumentCaptor<Event> eventArgumentCaptor;
 
     @Test
-    void testSaveEvent(){
+    void testSaveEvent() {
 
         Event event = new Event();
         Venue venue = new Venue();
@@ -58,18 +64,18 @@ class EventServiceTest {
         when(venueRepository.findVenueByCode(1)).thenReturn(Optional.of(venue));
         when(eventRepository.save(any(Event.class))).thenReturn(event);
 
-        EventDto result = eventService.saveEvent(venueCode,command);
+        EventDto result = eventService.saveEvent(venueCode, command);
 
         assertNotNull(result);
-        verify(venueRepository,times(1)).findVenueByCode(venueCode);
-        verify(eventRepository,times(1)).save(eventArgumentCaptor.capture());
+        verify(venueRepository, times(1)).findVenueByCode(venueCode);
+        verify(eventRepository, times(1)).save(eventArgumentCaptor.capture());
         Event saved = eventArgumentCaptor.getValue();
 
-        assertEquals(command.getName(),saved.getName());
-        assertEquals(command.getSize(),saved.getSize());
-        assertEquals(command.getPrice(),saved.getPrice());
-        assertEquals(command.getDate(),saved.getDate());
-        assertEquals(venue,saved.getVenue());
+        assertEquals(command.getName(), saved.getName());
+        assertEquals(command.getSize(), saved.getSize());
+        assertEquals(command.getPrice(), saved.getPrice());
+        assertEquals(command.getDate(), saved.getDate());
+        assertEquals(venue, saved.getVenue());
     }
 
     @Test
@@ -108,11 +114,107 @@ class EventServiceTest {
         Pageable captured = captor.getValue();
 
         assertEquals(1, result.getContent().size());
-        assertEquals(eventDto.getId(),result.getContent().get(0).getId());
-        assertEquals(eventDto.getName(),result.getContent().get(0).getName());
-        assertEquals(eventDto.getSize(),result.getContent().get(0).getSize());
-        assertEquals(eventDto.getPrice(),result.getContent().get(0).getPrice());
+        assertEquals(eventDto.getId(), result.getContent().get(0).getId());
+        assertEquals(eventDto.getName(), result.getContent().get(0).getName());
+        assertEquals(eventDto.getSize(), result.getContent().get(0).getSize());
+        assertEquals(eventDto.getPrice(), result.getContent().get(0).getPrice());
         assertEquals(0, captured.getPageNumber());
         assertEquals(20, captured.getPageSize());
     }
+
+    @Test
+    void testSaveEvent_findVenueByCodeNotFound_ResourceNotFoundException() {
+
+        CreateEventCommand command = CreateEventCommand.builder()
+                .name("example")
+                .size(1)
+                .price(10)
+                .venueCode(3)
+                .date(LocalDate.now().plusDays(10))
+                .build();
+
+        assertThrows(ResourceNotFoundException.class, () -> eventService.saveEvent(command.getVenueCode(), command));
+    }
+
+    @Test
+    void testSaveEvent_getAvailableSeatsExceeds_ExceedingResourceException() {
+        Venue venue = new Venue();
+        venue.setCode(1);
+        venue.setAvailableSeats(1);
+
+        when(venueRepository.findVenueByCode(anyInt())).thenReturn(Optional.of(venue));
+
+        CreateEventCommand command = CreateEventCommand.builder()
+                .size(2)
+                .venueCode(venue.getCode())
+                .build();
+
+        assertThrows(ExceedingResourceException.class, () -> eventService.saveEvent(command.getVenueCode(), command));
+    }
+
+    @Test
+    void testSaveEvent_existsByVenueCodeAndDate_DateResourceException() {
+
+        Venue venue = new Venue();
+        venue.setCode(1);
+        venue.setAvailableSeats(100);
+
+        CreateEventCommand command = CreateEventCommand.builder()
+                .size(2)
+                .venueCode(venue.getCode())
+                .date(LocalDate.now().plusDays(1))
+                .build();
+
+        when(venueRepository.findVenueByCode(anyInt())).thenReturn(Optional.of(venue));
+
+        when(eventRepository.existsByVenueCodeAndDate(eq(command.getVenueCode()), eq(command.getDate())))
+                .thenReturn(true);
+
+        assertThrows(DateResourceException.class, () -> eventService.saveEvent(command.getVenueCode(), command));
+    }
+
+    @Test
+    void testSaveEvent_OptimisticLockException() {
+        Venue venue = new Venue();
+        venue.setCode(1);
+        venue.setAvailableSeats(10);
+
+        CreateEventCommand command = CreateEventCommand.builder()
+                .size(5)
+                .venueCode(venue.getCode())
+                .date(LocalDate.now().plusDays(1))
+                .build();
+
+        when(venueRepository.findVenueByCode(anyInt())).thenReturn(Optional.of(venue));
+
+        when(eventRepository.existsByVenueCodeAndDate(eq(command.getVenueCode()), eq(command.getDate())))
+                .thenReturn(false);
+
+        when(eventRepository.save(any(Event.class))).thenThrow(new OptimisticLockException());
+
+        assertThrows(ConcurrentModificationException.class, () -> eventService.saveEvent(command.getVenueCode(), command));
+    }
+
+    @Test
+    void testSaveEvent_DataIntegrityViolationException_UniqueConstraintViolationException() {
+        Venue venue = new Venue();
+        venue.setCode(1);
+        venue.setAvailableSeats(10);
+
+        CreateEventCommand command = CreateEventCommand.builder()
+                .size(5)
+                .venueCode(venue.getCode())
+                .date(LocalDate.now().plusDays(1))
+                .build();
+
+        when(venueRepository.findVenueByCode(anyInt())).thenReturn(Optional.of(venue));
+
+        when(eventRepository.existsByVenueCodeAndDate(eq(command.getVenueCode()), eq(command.getDate())))
+                .thenReturn(false);
+
+        when(eventRepository.save(any(Event.class))).thenThrow(new DataIntegrityViolationException(""));
+
+        assertThrows(UniqueConstraintViolationException.class, () -> eventService.saveEvent(command.getVenueCode(), command));
+    }
+
 }

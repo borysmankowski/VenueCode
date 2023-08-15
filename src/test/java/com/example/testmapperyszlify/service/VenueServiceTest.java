@@ -46,8 +46,7 @@ class VenueServiceTest {
     @Test
     public void testCreateVenue() {
 
-        CreateVenueCommand createVenueCommand = new CreateVenueCommand("Examplecomm", 10, 1234);
-
+        CreateVenueCommand createVenueCommand = new CreateVenueCommand("Example", 10, 1234);
 
         Venue venue = new Venue();
         venue.setId(1);
@@ -61,8 +60,9 @@ class VenueServiceTest {
         venueDto.setCode(123);
         venueDto.setAvailableSeats(1000);
 
-        when(venueMapper.fromDto(createVenueCommand)).thenReturn(venue);
-        when(venueRepository.save(venue)).thenReturn(venue);
+
+        when(venueRepository.save(any(Venue.class))).thenReturn(venue);
+
         when(venueMapper.toDto(venue)).thenReturn(venueDto);
 
         VenueDto result = venueService.save(createVenueCommand);
@@ -70,13 +70,11 @@ class VenueServiceTest {
         verify(venueRepository).save(venueArgumentCaptor.capture());
 
         Venue capturedVenue = venueArgumentCaptor.getValue();
+        assertEquals(createVenueCommand.getName(), capturedVenue.getName());
+        assertEquals(createVenueCommand.getCode(), capturedVenue.getCode());
+        assertEquals(createVenueCommand.getAvailableSeats(), capturedVenue.getAvailableSeats());
 
         assertEquals(venueDto, result);
-        assertEquals(1, capturedVenue.getId());
-        assertEquals("Example", capturedVenue.getName());
-        assertEquals(123, capturedVenue.getCode());
-        assertEquals(1000, capturedVenue.getAvailableSeats());
-
     }
 
     @Test

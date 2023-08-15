@@ -33,14 +33,15 @@ public class EventService {
     @Transactional
     public EventDto saveEvent(int venueCode, CreateEventCommand command) {
 
+
         Venue venue = venueRepository.findVenueByCode(venueCode)
-                .orElseThrow(() -> new ResourceNotFoundException("resource","field", venueCode));
+                .orElseThrow(() -> new ResourceNotFoundException("resource", "field", venueCode));
 
         if (command.getSize() > venue.getAvailableSeats()) {
             throw new ExceedingResourceException("Event size cannot exceed available seats in the venue.");
         }
 
-        if(eventRepository.existsByVenueCodeAndDate(venueCode,command.getDate())){
+        if (eventRepository.existsByVenueCodeAndDate(venueCode, command.getDate())) {
             throw new DateResourceException("Event is already happening at this venue on that day!");
         }
 
@@ -58,7 +59,7 @@ public class EventService {
             saved = eventRepository.save(toSave);
         } catch (DataIntegrityViolationException e) {
             throw new UniqueConstraintViolationException("A unique constraint violation occurred.");
-        } catch(OptimisticLockException optimisticLockException){
+        } catch (OptimisticLockException optimisticLockException) {
             throw new ConcurrentModificationException("Event was modified by another thread, try again!");
         }
         return EventMapper.toDto(saved);
