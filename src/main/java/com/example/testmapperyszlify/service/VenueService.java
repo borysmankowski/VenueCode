@@ -39,8 +39,8 @@ public class VenueService {
             venue = venueRepository.save(venue);
         } catch (DataIntegrityViolationException e) {
             throw new UniqueConstraintViolationException("A unique constraint violation occurred.");
-        }catch (OptimisticLockException ole){
-            throw new ConcurrentModificationException("sdadadada");
+        } catch (OptimisticLockException optimisticLockException) {
+            throw new ConcurrentModificationException("The Venue was modified by another thread!");
         }
         return venueMapper.toDto(venue);
     }

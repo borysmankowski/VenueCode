@@ -18,4 +18,6 @@ public interface EventRepository extends JpaRepository<Event,Integer> {
     @Query("SELECT e FROM Event e JOIN FETCH e.venue")
     Page<Event> findAllBy(Pageable pageable);
 
+
+
 }
