@@ -11,12 +11,15 @@ import com.example.testmapperyszlify.model.EventDto;
 import com.example.testmapperyszlify.model.Venue;
 import com.example.testmapperyszlify.repository.EventRepository;
 import com.example.testmapperyszlify.repository.VenueRepository;
+import jakarta.persistence.OptimisticLockException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.util.ConcurrentModificationException;
 
 @Service
 @RequiredArgsConstructor
@@ -44,13 +47,21 @@ public class EventService {
         Event toSave = EventMapper.fromDto(command, venueCode);
         toSave.setVenue(venue);
 
-        try {
-            Event saved = eventRepository.save(toSave);
-            return EventMapper.toDto(saved);
+        Event saved = new Event();
+        saved.setName(command.getName());
+        saved.setPrice(command.getPrice());
+        saved.setSize(command.getSize());
+        saved.setDate(command.getDate());
+        saved.setVenue(venue);
 
+        try {
+            saved = eventRepository.save(toSave);
         } catch (DataIntegrityViolationException e) {
             throw new UniqueConstraintViolationException("A unique constraint violation occurred.");
+        } catch(OptimisticLockException optimisticLockException){
+            throw new ConcurrentModificationException("Event was modified by another thread, try again!");
         }
+        return EventMapper.toDto(saved);
     }
 
     public Page<EventDto> getAllEvents(Pageable pageable) {
