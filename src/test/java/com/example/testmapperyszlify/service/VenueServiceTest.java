@@ -1,12 +1,14 @@
 package com.example.testmapperyszlify.service;
 
 import com.example.testmapperyszlify.exception.ExceedingResourceException;
+import com.example.testmapperyszlify.exception.UniqueConstraintViolationException;
 import com.example.testmapperyszlify.mapper.VenueMapper;
 import com.example.testmapperyszlify.model.CreateVenueCommand;
 import com.example.testmapperyszlify.model.Event;
 import com.example.testmapperyszlify.model.Venue;
 import com.example.testmapperyszlify.model.VenueDto;
 import com.example.testmapperyszlify.repository.VenueRepository;
+import jakarta.persistence.OptimisticLockException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -14,15 +16,13 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -80,48 +80,31 @@ class VenueServiceTest {
     }
 
     @Test
-    void testSaveEvent_findVenueForLock() {
-        Venue venue = new Venue();
-        venue.setId(1);
-        venue.setName("John");
-        venue.setCode(1);
-        venue.setAvailableSeats(100);
-
-        int existingVenueCode = 2;
+    void testSave_UniqueConstraintViolation() {
         CreateVenueCommand command = new CreateVenueCommand();
+        command.setName("Venue 1");
+        command.setCode(1);
+        command.setAvailableSeats(100);
 
-        command.setCode(existingVenueCode);
+        when(venueRepository.save(any(Venue.class))).thenThrow(DataIntegrityViolationException.class);
 
-        Venue existingVenue = new Venue();
-        existingVenue.setCode(existingVenueCode);
+        assertThrows(UniqueConstraintViolationException.class, () -> venueService.save(command));
 
-        when(venueRepository.findVenueByCode(existingVenueCode)).thenReturn(Optional.empty());
-
-        venueService.save(command);
-
-        verify(venueRepository).findVenueByCode(existingVenueCode);
-        verify(venueRepository, never()).save(any(Venue.class));
-
+        verify(venueRepository).save(any(Venue.class));
     }
 
-
     @Test
-    void testSaveEvent_findVenueForLock_VenueAlreadyExists_ThrowsException(){
-        String exceptionMsg = "Venue with code 456 already exists!";
-        Venue venue = new Venue();
+    void testSave_OptimisticLockException() {
+        CreateVenueCommand command = new CreateVenueCommand();
+        command.setName("Venue 1");
+        command.setCode(1);
+        command.setAvailableSeats(100);
 
-        CreateVenueCommand createVenueCommand = new CreateVenueCommand();
+        when(venueRepository.save(any(Venue.class))).thenThrow(OptimisticLockException.class);
 
-        createVenueCommand.setCode(456);
-        when(venueRepository.findVenueByCode(createVenueCommand.getCode())).thenReturn(Optional.of(venue));
+        assertThrows(ConcurrentModificationException.class, () -> venueService.save(command));
 
-
-        ExceedingResourceException exception = assertThrows(
-                ExceedingResourceException.class,
-                ()-> venueService.save(createVenueCommand));
-
-        assertEquals(exceptionMsg,exception.getMessage());
-
+        verify(venueRepository).save(any(Venue.class));
     }
 
     @Test

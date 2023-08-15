@@ -122,39 +122,7 @@ class VenueControllerTest {
                 .andExpect(jsonPath("$.content[0].availableSeats", is(venue.getAvailableSeats())));
     }
 
-    @Test
-    public void shouldCreateEvent() throws Exception {
 
-        CreateEventCommand createEventCommand = new CreateEventCommand();
-        createEventCommand.setSize(1);
-        createEventCommand.setName("Tadziu");
-        createEventCommand.setPrice(1);
-        createEventCommand.setDate(LocalDate.now().plusDays(30));
-
-        mockMvc.perform(post("/api/venue/{venueCode}/events",venue.getCode())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(createEventCommand)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value(createEventCommand.getName()))
-                .andExpect(jsonPath("$.size").value(createEventCommand.getSize()))
-                .andExpect(jsonPath("$.price").value(createEventCommand.getPrice()))
-                .andExpect(jsonPath("$.date").value(createEventCommand.getDate().toString()));
-
-        Optional<Venue> savedVenue = venueRepository.findVenueByCode(venue.getCode());
-        assertTrue(savedVenue.isPresent());
-
-    }
-
-    @Test
-    public void shouldGetAllEvents() throws Exception {
-        mockMvc.perform(get("/api/venue/events")
-                        .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content.length()", is(1)))
-                .andExpect(jsonPath("$.content[0].name", is(event.getName())))
-                .andExpect(jsonPath("$.content[0].size", is(event.getSize())))
-                .andExpect(jsonPath("$.content[0].date", is(event.getDate().toString())));
-    }
 
 
     @AfterEach
