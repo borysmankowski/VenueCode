@@ -90,7 +90,7 @@ class EventControllerTest {
                 .andExpect(jsonPath("$.price").value(createEventCommand.getPrice()))
                 .andExpect(jsonPath("$.date").value(createEventCommand.getDate().toString()));
 
-        Optional<Venue> savedVenue = venueRepository.findVenueByCode(venue.getCode());
+        Optional<Venue> savedVenue = venueRepository.findVenueByCodeForLock(venue.getCode());
         assertTrue(savedVenue.isPresent());
 
     }

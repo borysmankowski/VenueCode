@@ -1,6 +1,5 @@
 package com.example.testmapperyszlify.controller;
 
-import com.example.testmapperyszlify.model.CreateEventCommand;
 import com.example.testmapperyszlify.model.CreateVenueCommand;
 import com.example.testmapperyszlify.model.Event;
 import com.example.testmapperyszlify.model.Venue;
@@ -100,7 +99,7 @@ class VenueControllerTest {
         String responseContent = result.getResponse().getContentAsString();
         int createdVenueCode = objectMapper.readValue(responseContent,Venue.class).getCode();
 
-        Optional<Venue> createdVenueOptional = venueRepository.findVenueByCode(createdVenueCode);
+        Optional<Venue> createdVenueOptional = venueRepository.findVenueByCodeForLock(createdVenueCode);
         assertTrue(createdVenueOptional.isPresent());
 
         Venue createdVenue = createdVenueOptional.get();

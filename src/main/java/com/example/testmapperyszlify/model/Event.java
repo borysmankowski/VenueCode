@@ -32,4 +32,7 @@ public class Event {
     @JoinColumn(name = "venue_code")
     private Venue venue;
 
+    @Version
+    private int version;
+
 }

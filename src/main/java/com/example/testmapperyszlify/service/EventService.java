@@ -34,7 +34,7 @@ public class EventService {
     public EventDto saveEvent(int venueCode, CreateEventCommand command) {
 
 
-        Venue venue = venueRepository.findVenueByCode(venueCode)
+        Venue venue = venueRepository.findVenueByCodeForLock(venueCode)
                 .orElseThrow(() -> new ResourceNotFoundException("resource", "field", venueCode));
 
         if (command.getSize() > venue.getAvailableSeats()) {

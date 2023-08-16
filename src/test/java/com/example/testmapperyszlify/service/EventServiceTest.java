@@ -61,13 +61,13 @@ class EventServiceTest {
                 .date(LocalDate.now().plusDays(10))
                 .build();
 
-        when(venueRepository.findVenueByCode(1)).thenReturn(Optional.of(venue));
+        when(venueRepository.findVenueByCodeForLock(1)).thenReturn(Optional.of(venue));
         when(eventRepository.save(any(Event.class))).thenReturn(event);
 
         EventDto result = eventService.saveEvent(venueCode, command);
 
         assertNotNull(result);
-        verify(venueRepository, times(1)).findVenueByCode(venueCode);
+        verify(venueRepository, times(1)).findVenueByCodeForLock(venueCode);
         verify(eventRepository, times(1)).save(eventArgumentCaptor.capture());
         Event saved = eventArgumentCaptor.getValue();
 
@@ -142,7 +142,7 @@ class EventServiceTest {
         venue.setCode(1);
         venue.setAvailableSeats(1);
 
-        when(venueRepository.findVenueByCode(anyInt())).thenReturn(Optional.of(venue));
+        when(venueRepository.findVenueByCodeForLock(anyInt())).thenReturn(Optional.of(venue));
 
         CreateEventCommand command = CreateEventCommand.builder()
                 .size(2)
@@ -165,7 +165,7 @@ class EventServiceTest {
                 .date(LocalDate.now().plusDays(1))
                 .build();
 
-        when(venueRepository.findVenueByCode(anyInt())).thenReturn(Optional.of(venue));
+        when(venueRepository.findVenueByCodeForLock(anyInt())).thenReturn(Optional.of(venue));
 
         when(eventRepository.existsByVenueCodeAndDate(eq(command.getVenueCode()), eq(command.getDate())))
                 .thenReturn(true);
@@ -185,7 +185,7 @@ class EventServiceTest {
                 .date(LocalDate.now().plusDays(1))
                 .build();
 
-        when(venueRepository.findVenueByCode(anyInt())).thenReturn(Optional.of(venue));
+        when(venueRepository.findVenueByCodeForLock(anyInt())).thenReturn(Optional.of(venue));
 
         when(eventRepository.existsByVenueCodeAndDate(eq(command.getVenueCode()), eq(command.getDate())))
                 .thenReturn(false);
@@ -207,7 +207,7 @@ class EventServiceTest {
                 .date(LocalDate.now().plusDays(1))
                 .build();
 
-        when(venueRepository.findVenueByCode(anyInt())).thenReturn(Optional.of(venue));
+        when(venueRepository.findVenueByCodeForLock(anyInt())).thenReturn(Optional.of(venue));
 
         when(eventRepository.existsByVenueCodeAndDate(eq(command.getVenueCode()), eq(command.getDate())))
                 .thenReturn(false);
